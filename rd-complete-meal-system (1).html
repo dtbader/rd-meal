@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RD - نظام الجداول الغذائية المتقدم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #3b82f6 0%, #f97316 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== FORM STYLE ===== */
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        .form-section {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .form-section h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ===== MEAL DATABASE ===== */
+        .meal-database {
+            margin-top: 25px;
+        }
+
+        .meal-section {
+            margin-bottom: 30px;
+        }
+
+        .meal-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        .meal-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .meal-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .meal-card:hover {
+            border-color: #3b82f6;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+
+        .meal-card.selected {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .meal-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .meal-nutrition {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .meal-nutrition span {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        /* ===== SELECTED MEALS ===== */
+        .selected-section {
+            background: linear-gradient(135deg, #f0f7ff 0%, #fef3f2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #3b82f6;
+            margin-top: 30px;
+        }
+
+        .selected-meals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .selected-meal-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #f97316;
+        }
+
+        .meal-info {
+            flex: 1;
+        }
+
+        .meal-info-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .meal-info-nutrition {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .meal-calories-badge {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f97316;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .meal-remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .meal-remove-btn:hover {
+            background: #dc2626;
+        }
+
+        /* ===== CALCULATIONS ===== */
+        .calc-summary {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0f7ff 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #10b981;
+            margin-top: 25px;
+        }
+
+        .calc-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #065f46;
+            margin-bottom: 20px;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            font-size: 16px;
+        }
+
+        .calc-row:last-child {
+            border-bottom: none;
+        }
+
+        .calc-label {
+            font-weight: 600;
+            color: #065f46;
+        }
+
+        .calc-value {
+            font-weight: 700;
+            color: #10b981;
+            font-size: 18px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .meal-options {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="logo">
+                <span style="color: #fff;">R</span><span style="color: #fbbf24;">D</span>
+            </div>
+            <p style="font-size: 18px;">نظام الجداول الغذائية مع قاعدة بيانات الوجبات</p>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('client-info')">📋 بيانات العميل</button>
+            <button class="tab-btn" onclick="switchTab('meal-planner')">🍽️ إضافة الوجبات</button>
+            <button class="tab-btn" onclick="switchTab('summary')">📊 الملخص</button>
+        </div>
+
+        <!-- TAB 1: CLIENT INFO -->
+        <div id="client-info" class="tab-content active">
+            <div class="form-container">
+                <h2 class="form-title">📋 بيانات العميل</h2>
+
+                <form id="clientForm">
+                    <div class="form-section">
+                        <h3>معلومات شخصية</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الاسم الكامل: *</label>
+                                <input type="text" id="clientName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف: *</label>
+                                <input type="tel" id="clientPhone" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>البريد الإلكتروني:</label>
+                                <input type="email" id="clientEmail">
+                            </div>
+                            <div class="form-group">
+                                <label>العمر: *</label>
+                                <input type="number" id="age" min="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>القياسات الجسدية</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الوزن الحالي (كجم): *</label>
+                                <input type="number" id="weight" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الطول (سم): *</label>
+                                <input type="number" id="height" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الجنس: *</label>
+                                <select id="gender" required>
+                                    <option value="">اختر...</option>
+                                    <option value="ذكر">ذكر</option>
+                                    <option value="أنثى">أنثى</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>مستوى النشاط: *</label>
+                                <select id="activity" required>
+                                    <option value="">اختر...</option>
+                                    <option value="1.2">مستقر</option>
+                                    <option value="1.375">خفيف</option>
+                                    <option value="1.55">متوسط</option>
+                                    <option value="1.725">عالي</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>الهدف والملاحظات</h3>
+                        
+                        <div class="form-group">
+                            <label>الهدف الرئيسي: *</label>
+                            <select id="goal" required>
+                                <option value="">اختر...</option>
+                                <option value="فقدان الوزن">فقدان الوزن</option>
+                                <option value="زيادة الوزن">زيادة الوزن</option>
+                                <option value="الحفاظ على الوزن">الحفاظ على الوزن</option>
+                                <option value="بناء العضلات">بناء العضلات</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>ملاحظات وتفضيلات:</label>
+                            <textarea id="notes" rows="4" placeholder="أي حساسيات أو تفضيلات..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" onclick="saveClientInfo()">✅ حفظ البيانات</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 2: MEAL PLANNER -->
+        <div id="meal-planner" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">🍽️ إضافة الوجبات</h2>
+
+                <!-- BREAKFAST -->
+                <div class="meal-section">
+                    <div class="meal-section-title">🌅 الإفطار</div>
+                    <div class="meal-options" id="breakfast-options"></div>
+                </div>
+
+                <!-- MORNING SNACK -->
+                <div class="meal-section">
+                    <div class="meal-section-title">☕ وجبة خفيفة صباح</div>
+                    <div class="meal-options" id="morning-snack-options"></div>
+                </div>
+
+                <!-- LUNCH -->
+                <div class="meal-section">
+                    <div class="meal-section-title">🍽️ الغداء</div>
+                    <div class="meal-options" id="lunch-options"></div>
+                </div>
+
+                <!-- AFTERNOON SNACK -->
+                <div class="meal-section">
+                    <div class="meal-section-title">🥤 وجبة خفيفة عصر</div>
+                    <div class="meal-options" id="afternoon-snack-options"></div>
+                </div>
+
+                <!-- DINNER -->
+                <div class="meal-section">
+                    <div class="meal-section-title">🌙 العشاء</div>
+                    <div class="meal-options" id="dinner-options"></div>
+                </div>
+
+                <!-- SELECTED MEALS -->
+                <div class="selected-section">
+                    <h3 style="margin-bottom: 20px; color: #065f46;">الوجبات المختارة 📌</h3>
+                    <div class="selected-meals-list" id="selectedMealsList">
+                        <p style="color: #6b7280; text-align: center; padding: 20px;">لم تختر وجبات بعد</p>
+                    </div>
+                </div>
+
+                <!-- CALCULATIONS -->
+                <div class="calc-summary">
+                    <div class="calc-title">📊 الإجمالي اليومي</div>
+                    <div class="calc-row">
+                        <span class="calc-label">السعرات الحرارية:</span>
+                        <span class="calc-value" id="totalCalories">0</span>
+                    </div>
+                    <div class="calc-row">
+                        <span class="calc-label">البروتين:</span>
+                        <span class="calc-value" id="totalProtein">0g</span>
+                    </div>
+                    <div class="calc-row">
+                        <span class="calc-label">الدهون:</span>
+                        <span class="calc-value" id="totalFat">0g</span>
+                    </div>
+                    <div class="calc-row">
+                        <span class="calc-label">الكربوهيدرات:</span>
+                        <span class="calc-value" id="totalCarbs">0g</span>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="clearMeals()">🔄 حذف الكل</button>
+                    <button class="btn btn-primary" onclick="saveMealPlan()">💾 حفظ الجدول</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SUMMARY -->
+        <div id="summary" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">📊 ملخص البرنامج الغذائي</h2>
+
+                <div id="summaryContent" style="text-align: center; padding: 40px; color: #6b7280;">
+                    <p>⏳ جاري تحضير الملخص...</p>
+                    <p style="margin-top: 20px; font-size: 14px;">املأ بيانات العميل والوجبات أولاً</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATABASE =====
+        const mealsDatabase = {
+            'الإفطار': [
+                { name: 'بيضتان مسلوق + توست + تمر', cals: 350, protein: 15, fat: 10, carbs: 45 },
+                { name: 'شوفان + حليب + عسل + موز', cals: 380, protein: 12, fat: 8, carbs: 58 },
+                { name: 'فطائر القمح + زبدة فول سوداني', cals: 420, protein: 14, fat: 12, carbs: 55 },
+                { name: 'لبن يوناني + جرانولا + فراولة', cals: 300, protein: 18, fat: 6, carbs: 40 },
+                { name: 'عجة بالخضار + خبز عربي', cals: 330, protein: 16, fat: 11, carbs: 38 },
+                { name: 'بيض مقلي + توست + عصير', cals: 380, protein: 14, fat: 16, carbs: 42 }
+            ],
+            'وجبة خفيفة صباح': [
+                { name: 'تفاحة + حفنة لوز', cals: 180, protein: 6, fat: 8, carbs: 22 },
+                { name: 'زبادي + عسل', cals: 150, protein: 8, fat: 3, carbs: 22 },
+                { name: 'موز + ملعقة زبدة فول سوداني', cals: 200, protein: 8, fat: 8, carbs: 25 },
+                { name: 'جبن + تفاح', cals: 160, protein: 10, fat: 7, carbs: 15 },
+                { name: 'تمر + لبن منخفض الدسم', cals: 140, protein: 10, fat: 2, carbs: 22 },
+                { name: 'حبة موز كبيرة', cals: 120, protein: 1.3, fat: 0.3, carbs: 27 }
+            ],
+            'الغداء': [
+                { name: 'صدر دجاج مشوي + أرز بني + سلطة', cals: 550, protein: 45, fat: 12, carbs: 60 },
+                { name: 'لحم مشوي + بطاطا حلوة + بروكلي', cals: 580, protein: 42, fat: 18, carbs: 58 },
+                { name: 'سمك مشوي + معكرونة قمح + طماطم', cals: 520, protein: 40, fat: 14, carbs: 55 },
+                { name: 'دجاج مسلوق + عدس مطهو + جزر', cals: 490, protein: 38, fat: 10, carbs: 60 },
+                { name: 'كفتة لحم + أرز + سلطة', cals: 560, protein: 40, fat: 20, carbs: 55 },
+                { name: 'تونة معلبة + أرز + خضار', cals: 480, protein: 38, fat: 12, carbs: 50 }
+            ],
+            'وجبة خفيفة عصر': [
+                { name: 'بروتين شيك + موز', cals: 200, protein: 25, fat: 3, carbs: 20 },
+                { name: 'تمر + لبن', cals: 180, protein: 12, fat: 2, carbs: 28 },
+                { name: 'حمص + خبز عربي', cals: 220, protein: 10, fat: 6, carbs: 35 },
+                { name: 'بروتين باور + عسل', cals: 190, protein: 22, fat: 4, carbs: 18 },
+                { name: 'فشار + ملح', cals: 150, protein: 4, fat: 5, carbs: 22 },
+                { name: 'بسكويت + زبادي', cals: 170, protein: 8, fat: 4, carbs: 25 }
+            ],
+            'العشاء': [
+                { name: 'دجاج مسلوق + أرز أبيض + خضار', cals: 480, protein: 38, fat: 10, carbs: 55 },
+                { name: 'تونة معلبة + ساندوتش قمح + سلطة', cals: 420, protein: 35, fat: 12, carbs: 48 },
+                { name: 'لحم مفروم قليل الدهن + أرز', cals: 520, protein: 40, fat: 16, carbs: 58 },
+                { name: 'سمك مشوي + بطاطا + جزر', cals: 460, protein: 38, fat: 12, carbs: 50 },
+                { name: 'دجاج منزوع الجلد + معكرونة', cals: 440, protein: 42, fat: 8, carbs: 48 },
+                { name: 'لحم + أرز + شوربة خضار', cals: 500, protein: 38, fat: 14, carbs: 55 }
+            ]
+        };
+
+        let selectedMeals = [];
+        let clientData = {};
+
+        // ===== INITIALIZE =====
+        function initialize() {
+            renderMealOptions();
+        }
+
+        // ===== RENDER MEAL OPTIONS =====
+        function renderMealOptions() {
+            for (let mealType in mealsDatabase) {
+                const containerId = mealType === 'الإفطار' ? 'breakfast-options' :
+                                   mealType === 'وجبة خفيفة صباح' ? 'morning-snack-options' :
+                                   mealType === 'الغداء' ? 'lunch-options' :
+                                   mealType === 'وجبة خفيفة عصر' ? 'afternoon-snack-options' :
+                                   'dinner-options';
+
+                const container = document.getElementById(containerId);
+                container.innerHTML = mealsDatabase[mealType].map((meal, idx) => `
+                    <div class="meal-card" onclick="addMeal('${mealType}', ${idx})">
+                        <div class="meal-name">${meal.name}</div>
+                        <div class="meal-nutrition">
+                            <span>🔥 ${meal.cals} سعرة</span>
+                            <span>💪 ${meal.protein}g بروتين</span>
+                            <br>
+                            <span>🥑 ${meal.fat}g دهون</span>
+                            <span>🌾 ${meal.carbs}g كربوهيدرات</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ===== ADD MEAL =====
+        function addMeal(mealType, idx) {
+            const meal = mealsDatabase[mealType][idx];
+            selectedMeals.push({
+                type: mealType,
+                ...meal
+            });
+            updateCalculations();
+            renderSelectedMeals();
+        }
+
+        // ===== RENDER SELECTED MEALS =====
+        function renderSelectedMeals() {
+            const container = document.getElementById('selectedMealsList');
+            
+            if (selectedMeals.length === 0) {
+                container.innerHTML = '<p style="color: #6b7280; text-align: center; padding: 20px;">لم تختر وجبات بعد</p>';
+                return;
+            }
+
+            container.innerHTML = selectedMeals.map((meal, idx) => `
+                <div class="selected-meal-item">
+                    <div class="meal-info">
+                        <div class="meal-info-name">${meal.name}</div>
+                        <div class="meal-info-nutrition">
+                            بروتين: ${meal.protein}g | دهون: ${meal.fat}g | كربوهيدرات: ${meal.carbs}g
+                        </div>
+                    </div>
+                    <div class="meal-calories-badge">${meal.cals}</div>
+                    <button class="meal-remove-btn" onclick="removeMeal(${idx})">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // ===== REMOVE MEAL =====
+        function removeMeal(idx) {
+            selectedMeals.splice(idx, 1);
+            updateCalculations();
+            renderSelectedMeals();
+        }
+
+        // ===== UPDATE CALCULATIONS =====
+        function updateCalculations() {
+            let totalCals = 0, totalProtein = 0, totalFat = 0, totalCarbs = 0;
+
+            selectedMeals.forEach(meal => {
+                totalCals += meal.cals;
+                totalProtein += meal.protein;
+                totalFat += meal.fat;
+                totalCarbs += meal.carbs;
+            });
+
+            document.getElementById('totalCalories').textContent = totalCals;
+            document.getElementById('totalProtein').textContent = totalProtein + 'g';
+            document.getElementById('totalFat').textContent = totalFat + 'g';
+            document.getElementById('totalCarbs').textContent = totalCarbs + 'g';
+        }
+
+        // ===== SAVE CLIENT INFO =====
+        function saveClientInfo() {
+            clientData = {
+                name: document.getElementById('clientName').value,
+                phone: document.getElementById('clientPhone').value,
+                email: document.getElementById('clientEmail').value,
+                age: document.getElementById('age').value,
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                gender: document.getElementById('gender').value,
+                activity: document.getElementById('activity').value,
+                goal: document.getElementById('goal').value,
+                notes: document.getElementById('notes').value
+            };
+
+            if (clientData.name && clientData.weight && clientData.height) {
+                alert('✅ تم حفظ بيانات العميل بنجاح!');
+                switchTab('meal-planner');
+            } else {
+                alert('❌ الرجاء ملء جميع الحقول المطلوبة');
+            }
+        }
+
+        // ===== CLEAR MEALS =====
+        function clearMeals() {
+            if (confirm('هل تريد حذف جميع الوجبات؟')) {
+                selectedMeals = [];
+                updateCalculations();
+                renderSelectedMeals();
+            }
+        }
+
+        // ===== SAVE MEAL PLAN =====
+        function saveMealPlan() {
+            if (selectedMeals.length === 0) {
+                alert('❌ الرجاء اختيار وجبات أولاً');
+                return;
+            }
+
+            const mealPlanData = {
+                clientData,
+                selectedMeals,
+                totals: {
+                    calories: document.getElementById('totalCalories').textContent,
+                    protein: document.getElementById('totalProtein').textContent,
+                    fat: document.getElementById('totalFat').textContent,
+                    carbs: document.getElementById('totalCarbs').textContent
+                },
+                date: new Date().toLocaleString('ar-SA')
+            };
+
+            localStorage.setItem('mealPlan', JSON.stringify(mealPlanData));
+            updateSummary();
+            switchTab('summary');
+        }
+
+        // ===== UPDATE SUMMARY =====
+        function updateSummary() {
+            const data = JSON.parse(localStorage.getItem('mealPlan'));
+            if (!data) return;
+
+            const summaryHTML = `
+                <div style="text-align: right; max-width: 600px; margin: 0 auto;">
+                    <h3 style="color: #1f2937; margin-bottom: 20px;">👤 بيانات العميل</h3>
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <p><strong>الاسم:</strong> ${data.clientData.name}</p>
+                        <p><strong>الهاتف:</strong> ${data.clientData.phone}</p>
+                        <p><strong>الوزن:</strong> ${data.clientData.weight} كجم</p>
+                        <p><strong>الهدف:</strong> ${data.clientData.goal}</p>
+                    </div>
+
+                    <h3 style="color: #1f2937; margin-bottom: 20px;">🍽️ الوجبات المختارة</h3>
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        ${data.selectedMeals.map(meal => `
+                            <div style="padding: 10px 0; border-bottom: 1px solid #e5e7eb;">
+                                <p><strong>${meal.name}</strong></p>
+                                <p style="color: #6b7280; font-size: 12px;">🔥 ${meal.cals} | 💪 ${meal.protein}g | 🥑 ${meal.fat}g | 🌾 ${meal.carbs}g</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <h3 style="color: #1f2937; margin-bottom: 20px;">📊 الإجمالي</h3>
+                    <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f0f7ff 100%); padding: 20px; border-radius: 10px; border: 2px solid #10b981;">
+                        <p style="font-size: 20px; color: #10b981;"><strong>🔥 السعرات: ${data.totals.calories}</strong></p>
+                        <p style="color: #065f46;">💪 البروتين: ${data.totals.protein}</p>
+                        <p style="color: #065f46;">🥑 الدهون: ${data.totals.fat}</p>
+                        <p style="color: #065f46;">🌾 الكربوهيدرات: ${data.totals.carbs}</p>
+                    </div>
+
+                    <button onclick="printPlan()" class="btn btn-primary" style="margin-top: 25px;">🖨️ طباعة الجدول</button>
+                </div>
+            `;
+
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+        }
+
+        // ===== PRINT PLAN =====
+        function printPlan() {
+            window.print();
+        }
+
+        // ===== SWITCH TAB =====
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'summary') {
+                updateSummary();
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initialize);
+    </script>
+</body>
+</html>
